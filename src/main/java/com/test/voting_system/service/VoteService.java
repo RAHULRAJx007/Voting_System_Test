@@ -9,16 +9,16 @@ import java.util.Map;
 @Service
 public class VoteService {
 
-    private final String FILE_PATH = "data/votes.txt";
+    private static final String FILE_PATH = "data/votes.txt";
 
     public void saveVote(String actor) throws IOException {
-        FileWriter fw = new FileWriter(FILE_PATH, true);
-        fw.write(actor + "\n");
-        fw.close();
+        try (FileWriter fw = new FileWriter(FILE_PATH, true)) {
+            fw.write(actor + "\n");
+        }
     }
 
     public Map<String, Integer> getResults() throws IOException {
-        Map<String, Integer> map = new HashMap<>();
+        Map<String, Integer> results = new HashMap<>();
 
         File file = new File(FILE_PATH);
         if (!file.exists()) {
@@ -26,14 +26,16 @@ public class VoteService {
             file.createNewFile();
         }
 
-        BufferedReader br = new BufferedReader(new FileReader(FILE_PATH));
-        String line;
-
-        while ((line = br.readLine()) != null) {
-            map.put(line, map.getOrDefault(line, 0) + 1);
+        try (BufferedReader br = new BufferedReader(new FileReader(FILE_PATH))) {
+            String line;
+            while ((line = br.readLine()) != null) {
+                line = line.trim();
+                if (!line.isEmpty()) {
+                    results.put(line, results.getOrDefault(line, 0) + 1);
+                }
+            }
         }
 
-        br.close();
-        return map;
+        return results;
     }
 }
